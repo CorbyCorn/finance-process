@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance Ops OS — Full Portfolio</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+:root {
+  --bg:#0f0f13; --surface:#16161d; --surface2:#1e1e28;
+  --border:#2a2a38; --border2:#353548;
+  --text:#e8e8f0; --text2:#9090a8; --text3:#5a5a72;
+  --teal:#1daa80; --teal-bg:#0d2b22; --teal-bd:#1a5c42;
+  --purple:#7c6cf8; --purple-bg:#1a1730; --purple-bd:#3d3680;
+  --coral:#f06550; --coral-bg:#2b1812; --coral-bd:#6b2f20;
+  --amber:#e8a830; --amber-bg:#261d0a; --amber-bd:#5c4010;
+  --blue:#4a9eff; --blue-bg:#0d1e35; --blue-bd:#1a4070;
+  --green:#4cc87a; --green-bg:#0d2218; --green-bd:#1a5030;
+  --pink:#e86fa8; --pink-bg:#2b1020; --pink-bd:#6b2048;
+  --gray-bg:#1a1a22; --gray-bd:#303042;
+  --lh:100px; --nh:52px; --nw:156px; --lbl:148px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);overflow-x:auto;}
+
+/* ── NAV TABS ── */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:300;background:var(--bg);}
+.tab{padding:14px 28px;font-size:12px;font-family:'DM Mono',monospace;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;letter-spacing:.04em;text-transform:uppercase;transition:color .15s,border-color .15s;}
+.tab:hover{color:var(--text2);}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal);}
+.page{display:none;}.page.active{display:block;}
+
+/* ══════════════════════════════════════
+   DASHBOARD PAGE
+══════════════════════════════════════ */
+.dash{padding:32px 48px 60px;}
+.dash-header{margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+.dash-header h1{font-size:18px;font-weight:500;letter-spacing:-.02em;margin-bottom:4px;}
+.dash-header p{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;}
+
+.section-label{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:12px;font-family:'DM Mono',monospace;}
+
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px;}
+.metric{background:var(--surface);border-radius:8px;padding:16px 18px;}
+.metric .mlabel{font-size:11px;color:var(--text2);margin-bottom:6px;}
+.metric .mvalue{font-size:22px;font-weight:500;}
+.metric .mdelta{font-size:10.5px;margin-top:4px;}
+.mdelta.good{color:#4cc87a;} .mdelta.warn{color:#e8a830;} .mdelta.bad{color:#f06550;}
+
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.chart-card{border:1px solid var(--border);border-radius:10px;padding:18px;background:var(--surface);}
+.chart-card h3{font-size:13px;font-weight:500;margin-bottom:3px;}
+.chart-card .csub{font-size:10.5px;color:var(--text2);margin-bottom:14px;font-family:'DM Mono',monospace;}
+.legend-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;font-size:11px;color:var(--text2);}
+.legend-row span{display:flex;align-items:center;gap:5px;}
+.lsq{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+
+.apr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px;}
+.apr-card{border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:var(--surface);display:flex;flex-direction:column;gap:8px;}
+.apr-name{font-size:13px;font-weight:500;}
+.apr-range{font-size:10.5px;color:var(--text2);font-family:'DM Mono',monospace;}
+.apr-bar-wrap{background:var(--surface2);border-radius:4px;height:5px;overflow:hidden;}
+.apr-bar{height:100%;border-radius:4px;}
+.apr-stat{display:flex;justify-content:space-between;font-size:11px;}
+.apr-stat .an{font-weight:500;} .apr-stat .at{color:var(--text3);font-family:'DM Mono',monospace;}
+
+.divider{border:none;border-top:1px solid var(--border);margin:24px 0;}
+
+.risk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px;}
+.risk-card{border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:var(--surface);}
+.risk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.risk-title{font-size:11.5px;font-weight:500;line-height:1.4;}
+.rbadge{font-size:9.5px;font-weight:500;padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0;font-family:'DM Mono',monospace;}
+.rbadge.high{background:rgba(240,101,80,.15);color:var(--coral);border:1px solid var(--coral-bd);}
+.rbadge.med {background:rgba(232,168,48,.15);color:var(--amber);border:1px solid var(--amber-bd);}
+.rbadge.low {background:rgba(76,200,122,.12);color:var(--green);border:1px solid var(--green-bd);}
+.risk-desc{font-size:10.5px;color:var(--text2);line-height:1.55;margin-bottom:8px;}
+.risk-mit{font-size:10px;color:var(--text3);line-height:1.5;border-top:1px solid var(--border);padding-top:7px;}
+.risk-mit strong{color:var(--text2);font-weight:500;}
+
+.ctrl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.ctrl-card{border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:var(--surface);}
+.ctrl-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;}
+.ctrl-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ctrl-name{font-size:12px;font-weight:500;line-height:1.4;}
+.ctrl-sys{font-size:10px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace;}
+.ctrl-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ctrl-col{font-size:10.5px;line-height:1.5;}
+.ctrl-col .clbl{font-size:9.5px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;font-family:'DM Mono',monospace;}
+.ctrl-col.without .clbl{color:var(--coral);}
+.ctrl-col.with    .clbl{color:var(--green);}
+.ctrl-col p{color:var(--text2);}
+
+/* ══════════════════════════════════════
+   WORKFLOW PAGE
+══════════════════════════════════════ */
+.wf-wrap{overflow-x:auto;}
+.topbar{padding:24px 40px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--bg);}
+.topbar-left h2{font-size:17px;font-weight:500;letter-spacing:-.02em;}
+.topbar-left p{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:3px;}
+.pills{display:flex;gap:6px;flex-wrap:wrap;}
+.pill{font-size:10px;font-family:'DM Mono',monospace;padding:3px 9px;border-radius:20px;border:1px solid;white-space:nowrap;}
+.pill.teal  {color:var(--teal);  background:var(--teal-bg);  border-color:var(--teal-bd);}
+.pill.purple{color:var(--purple);background:var(--purple-bg);border-color:var(--purple-bd);}
+.pill.coral {color:var(--coral); background:var(--coral-bg); border-color:var(--coral-bd);}
+.pill.amber {color:var(--amber); background:var(--amber-bg); border-color:var(--amber-bd);}
+.pill.blue  {color:var(--blue);  background:var(--blue-bg);  border-color:var(--blue-bd);}
+.pill.pink  {color:var(--pink);  background:var(--pink-bg);  border-color:var(--pink-bd);}
+.pill.gray  {color:var(--text2); background:var(--gray-bg);  border-color:var(--gray-bd);}
+.legend{display:flex;gap:18px;padding:10px 40px;border-bottom:1px solid var(--border);background:var(--bg);flex-wrap:wrap;}
+.li{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);}
+.ld{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.threshold-box{background:var(--surface);border-top:1px solid var(--border);padding:16px 40px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+.threshold-box .tlabel{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-right:8px;}
+.th-card{background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:8px 14px;display:flex;flex-direction:column;gap:2px;}
+.th-card .tamount{font-size:12px;font-weight:600;}
+.th-card .tapprover{font-size:10px;font-family:'DM Mono',monospace;color:var(--text2);}
+.th-card.ranah .tamount{color:var(--teal);}
+.th-card.lily  .tamount{color:var(--amber);}
+.th-card.peter .tamount{color:var(--coral);}
+.flow-section{border-bottom:2px solid var(--border2);}
+.flow-title{background:var(--surface);padding:10px 40px;font-size:11px;font-family:'DM Mono',monospace;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.canvas{position:relative;width:max-content;min-width:100%;}
+.phase-row{display:flex;height:32px;border-bottom:1px solid var(--border);margin-left:var(--lbl);background:var(--bg);}
+.ph{display:flex;align-items:center;justify-content:center;font-size:9px;font-family:'DM Mono',monospace;color:var(--text3);letter-spacing:.07em;text-transform:uppercase;border-right:1px solid var(--border);flex-shrink:0;}
+.lanes{display:flex;flex-direction:column;}
+.lane{display:flex;height:var(--lh);border-bottom:1px solid var(--border);position:relative;}
+.lane:nth-child(even) .lc{background:rgba(255,255,255,.007);}
+.lane-lbl{width:var(--lbl);flex-shrink:0;display:flex;align-items:center;padding:0 14px;border-right:1px solid var(--border);font-size:10px;color:var(--text3);font-weight:500;letter-spacing:.04em;text-transform:uppercase;background:var(--bg);}
+.lc{flex:1;position:relative;}
+.pdiv{position:absolute;top:0;bottom:0;width:1px;background:var(--border);opacity:.4;}
+.svg-layer{position:absolute;top:0;left:0;pointer-events:none;z-index:5;overflow:visible;}
+.node{position:absolute;height:var(--nh);border-radius:7px;border:1px solid;display:flex;flex-direction:column;justify-content:center;padding:0 11px;cursor:default;transition:transform .12s,box-shadow .12s;z-index:10;}
+.node:hover{transform:translateY(-1px);box-shadow:0 4px 18px rgba(0,0,0,.5);z-index:30;}
+.nt{font-size:10.5px;font-weight:500;line-height:1.3;margin-bottom:1px;}
+.ns{font-size:9px;font-family:'DM Mono',monospace;opacity:.65;line-height:1.3;}
+.nbadge{display:inline-block;font-size:7.5px;font-family:'DM Mono',monospace;padding:1px 4px;border-radius:2px;margin-top:2px;align-self:flex-start;}
+.node.teal  {background:var(--teal-bg);  border-color:var(--teal-bd);  color:var(--teal);}
+.node.purple{background:var(--purple-bg);border-color:var(--purple-bd);color:var(--purple);}
+.node.coral {background:var(--coral-bg); border-color:var(--coral-bd); color:var(--coral);}
+.node.amber {background:var(--amber-bg); border-color:var(--amber-bd); color:var(--amber);}
+.node.blue  {background:var(--blue-bg);  border-color:var(--blue-bd);  color:var(--blue);}
+.node.green {background:var(--green-bg); border-color:var(--green-bd); color:var(--green);}
+.node.pink  {background:var(--pink-bg);  border-color:var(--pink-bd);  color:var(--pink);}
+.node.gray  {background:var(--gray-bg);  border-color:var(--gray-bd);  color:var(--text2);}
+.node.start {background:var(--teal-bg);  border-color:var(--teal);     color:var(--teal);  border-radius:26px;font-size:10px;font-weight:600;letter-spacing:.04em;}
+.node.end   {background:var(--green-bg); border-color:var(--green);    color:var(--green); border-radius:26px;font-size:10px;font-weight:600;letter-spacing:.04em;}
+.nbadge.coral{background:rgba(240,101,80,.18);color:var(--coral);border:1px solid var(--coral-bd);}
+.nbadge.amber{background:rgba(232,168,48,.15);color:var(--amber);border:1px solid var(--amber-bd);}
+.nbadge.teal {background:rgba(29,170,128,.15);color:var(--teal); border:1px solid var(--teal-bd);}
+.nbadge.blue {background:rgba(74,158,255,.15);color:var(--blue); border:1px solid var(--blue-bd);}
+.dw{position:absolute;z-index:10;cursor:default;}
+.dw:hover .dm{filter:brightness(1.2);}
+.dm{width:68px;height:68px;transform:rotate(45deg);border-radius:5px;border:1px solid;display:flex;align-items:center;justify-content:center;transition:filter .12s;}
+.dm.amber{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber);}
+.di{transform:rotate(-45deg);text-align:center;padding:4px;}
+.di .nt{font-size:8.5px;} .di .ns{font-size:7.5px;}
+.tip{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:9px 12px;width:210px;font-size:10.5px;color:var(--text2);line-height:1.6;z-index:200;pointer-events:none;white-space:normal;}
+.tip strong{color:var(--text);display:block;margin-bottom:3px;font-size:11px;}
+.node:hover .tip,.dw:hover .tip{display:block;}
+.conn{stroke:#2a2a45;stroke-width:1.5;fill:none;marker-end:url(#arr);}
+.conn.teal  {stroke:#1a5c42;} .conn.purple{stroke:#3d3680;} .conn.coral{stroke:#6b2f20;}
+.conn.amber {stroke:#5c4010;stroke-dasharray:5 3;} .conn.green{stroke:#1a5030;}
+.conn.pink  {stroke:#6b2048;} .conn.blue {stroke:#1a4070;}
+.exc-section{background:var(--bg);border-top:2px solid var(--border2);padding:28px 40px;}
+.exc-section h2{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px;}
+.exc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;}
+.exc-card{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:12px 14px;}
+.exc-card h3{font-size:11px;font-weight:500;color:var(--coral);margin-bottom:5px;}
+.exc-card p{font-size:10.5px;color:var(--text2);line-height:1.6;}
+.exc-card .re{font-size:9.5px;font-family:'DM Mono',monospace;color:var(--text3);margin-top:5px;}
+.microcopy{background:var(--surface);border-top:1px solid var(--border);padding:20px 40px;}
+.microcopy h2{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px;}
+.mc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+.mc-card{background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:10px 14px;}
+.mc-card .state{font-size:9px;font-family:'DM Mono',monospace;color:var(--amber);margin-bottom:4px;}
+.mc-card .copy{font-size:11px;color:var(--text);line-height:1.5;}
+.mc-card .msub{font-size:10px;color:var(--text2);margin-top:3px;line-height:1.5;}
+</style>
+</head>
+<body>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('dashboard')">Executive dashboard</div>
+  <div class="tab" onclick="switchTab('workflow')">Workflow diagram</div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 1 — DASHBOARD
+══════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+<div class="dash">
+  <div class="dash-header">
+    <h1>Finance Ops OS — AP &amp; Spend Controls</h1>
+    <p>OPS/AP COORDINATOR · US + UK · RAMP · REVOLUT · DIXSON WILSON · EXECUTIVE VIEW</p>
+  </div>
+
+  <div class="section-label">Key performance indicators</div>
+  <div class="metric-grid">
+    <div class="metric"><div class="mlabel">Avg invoice cycle time</div><div class="mvalue">3.2 days</div><div class="mdelta good">↓ 1.4 days vs informal process</div></div>
+    <div class="metric"><div class="mlabel">Receipt compliance rate</div><div class="mvalue">94%</div><div class="mdelta good">↑ from ~60% pre-system</div></div>
+    <div class="metric"><div class="mlabel">Duplicates caught</div><div class="mvalue">3</div><div class="mdelta warn">$4,200 prevented this quarter</div></div>
+    <div class="metric"><div class="mlabel">Approval SLA compliance</div><div class="mvalue">89%</div><div class="mdelta warn">2 escalations this month</div></div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <h3>Spend by fund / program</h3>
+      <div class="csub">US card spend · current quarter</div>
+      <div class="legend-row">
+        <span><span class="lsq" style="background:#378ADD"></span>Vendors $41k</span>
+        <span><span class="lsq" style="background:#1D9E75"></span>Personal cards $18k</span>
+        <span><span class="lsq" style="background:#BA7517"></span>Office &amp; equipment $9k</span>
+        <span><span class="lsq" style="background:#888780"></span>Other $4k</span>
+      </div>
+      <div style="position:relative;width:100%;height:200px;"><canvas id="spendChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Approval latency by approver</h3>
+      <div class="csub">Avg hours from submission to decision</div>
+      <div class="legend-row">
+        <span><span class="lsq" style="background:#1D9E75"></span>Ranah (avg 14h)</span>
+        <span><span class="lsq" style="background:#BA7517"></span>Lily (avg 31h)</span>
+        <span><span class="lsq" style="background:#D85A30"></span>Peter (avg 52h)</span>
+      </div>
+      <div style="position:relative;width:100%;height:200px;"><canvas id="latencyChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <h3>UK Revolut balance trend</h3>
+      <div class="csub">GBP · monthly closing balance vs payroll obligation</div>
+      <div class="legend-row">
+        <span><span class="lsq" style="background:#378ADD"></span>Balance (£k)</span>
+        <span><span class="lsq" style="background:#D85A30"></span>Payroll obligation (£k)</span>
+      </div>
+      <div style="position:relative;width:100%;height:180px;"><canvas id="revolutChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Receipt compliance trend</h3>
+      <div class="csub">% of transactions fully compliant · rolling 6 months</div>
+      <div style="position:relative;width:100%;height:180px;"><canvas id="complianceChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section-label">Approval thresholds — queue status</div>
+  <div class="apr-grid">
+    <div class="apr-card">
+      <div><div class="apr-name" style="color:var(--teal)">Ranah</div><div class="apr-range">Under $5,000</div></div>
+      <div class="apr-bar-wrap"><div class="apr-bar" style="width:72%;background:var(--teal)"></div></div>
+      <div class="apr-stat"><span class="an">18 approved this month</span><span class="at">avg 14h</span></div>
+    </div>
+    <div class="apr-card">
+      <div><div class="apr-name" style="color:var(--amber)">Lily</div><div class="apr-range">$5,000 – $50,000</div></div>
+      <div class="apr-bar-wrap"><div class="apr-bar" style="width:45%;background:var(--amber)"></div></div>
+      <div class="apr-stat"><span class="an">7 approved this month</span><span class="at">avg 31h</span></div>
+    </div>
+    <div class="apr-card">
+      <div><div class="apr-name" style="color:var(--coral)">Peter</div><div class="apr-range">Over $50,000</div></div>
+      <div class="apr-bar-wrap"><div class="apr-bar" style="width:20%;background:var(--coral)"></div></div>
+      <div class="apr-stat"><span class="an">2 approved this month</span><span class="at">avg 52h</span></div>
+    </div>
+  </div>
+
+  <hr style="border:none;border-top:1px solid var(--border);margin:24px 0;">
+  <div class="section-label">Risk register — top operational risks + mitigations</div>
+  <div class="risk-grid">
+    <div class="risk-card">
+      <div class="risk-top"><div class="risk-title">Duplicate payment — same vendor, amount, invoice #</div><span class="rbadge high">High</span></div>
+      <div class="risk-desc">Without a system check, the same invoice can be paid twice — common when invoices arrive via email and Ramp separately.</div>
+      <div class="risk-mit"><strong>Mitigation:</strong> Ramp duplicate detection on intake. Ops manual review before payment clears. All invoices logged on receipt.</div>
+    </div>
+    <div class="risk-card">
+      <div class="risk-top"><div class="risk-title">UK payment executed without approval evidence</div><span class="rbadge high">High</span></div>
+      <div class="risk-desc">UK invoices use email-based approval — no system guardrail. Payment could proceed without documented sign-off.</div>
+      <div class="risk-mit"><strong>Mitigation:</strong> Mandatory reply-all thread before forwarding to KBC. Approval email stored as audit evidence in Notion.</div>
+    </div>
+    <div class="risk-card">
+      <div class="risk-top"><div class="risk-title">Revolut balance insufficient for payroll</div><span class="rbadge high">High</span></div>
+      <div class="risk-desc">Bank-to-Revolut transfers take 1–2 business days. Late top-up = delayed salary payments on last Friday of month.</div>
+      <div class="risk-mit"><strong>Mitigation:</strong> Balance check every Monday. Top-up initiated by Wednesday at latest. Runway indicator tracked weekly.</div>
+    </div>
+    <div class="risk-card">
+      <div class="risk-top"><div class="risk-title">Receipt non-compliance on transactions &gt;$75</div><span class="rbadge med">Medium</span></div>
+      <div class="risk-desc">Missing receipts create audit exposure and make expense categorisation unreliable for month-end close.</div>
+      <div class="risk-mit"><strong>Mitigation:</strong> Ramp hard block on transactions &gt;$75 without receipt. Compliance rate tracked monthly.</div>
+    </div>
+    <div class="risk-card">
+      <div class="risk-top"><div class="risk-title">Dixson Wilson payroll calculation error</div><span class="rbadge med">Medium</span></div>
+      <div class="risk-desc">Payroll calculated externally — errors could result in underpayment, overpayment, or incorrect HMRC submissions.</div>
+      <div class="risk-mit"><strong>Mitigation:</strong> Ops cross-checks figures against contracts before upload. No bulk file uploaded without sign-off.</div>
+    </div>
+    <div class="risk-card">
+      <div class="risk-top"><div class="risk-title">Approver OOO — payment SLA breach</div><span class="rbadge low">Low</span></div>
+      <div class="risk-desc">Single-approver dependency per tier. If unavailable, approvals stall beyond 2-day SLA.</div>
+      <div class="risk-mit"><strong>Mitigation:</strong> Documented delegation chain: Ranah → Lily → Peter. Ops escalates after 2 business days.</div>
+    </div>
+  </div>
+
+  <hr style="border:none;border-top:1px solid var(--border);margin:24px 0;">
+  <div class="section-label">Controls summary — what breaks without each control</div>
+  <div class="ctrl-grid">
+    <div class="ctrl-card">
+      <div class="ctrl-top">
+        <div class="ctrl-icon" style="background:var(--teal-bg);border:1px solid var(--teal-bd);">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="#1daa80" stroke-width="1.5"/><path d="M5 8l2 2 4-4" stroke="#1daa80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><div class="ctrl-name">Approval threshold routing</div><div class="ctrl-sys">Ramp · Ranah / Lily / Peter</div></div>
+      </div>
+      <div class="ctrl-cols">
+        <div class="ctrl-col without"><div class="clbl">Without</div><p>Large payments approved by wrong-tier approver. No accountability chain. Overspend risk with no audit trail.</p></div>
+        <div class="ctrl-col with"><div class="clbl">With</div><p>Every payment has a named, tiered approver. Escalation automatic. CFO sees clean accountability chain.</p></div>
+      </div>
+    </div>
+    <div class="ctrl-card">
+      <div class="ctrl-top">
+        <div class="ctrl-icon" style="background:var(--amber-bg);border:1px solid var(--amber-bd);">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v4M8 10v4M2 8h4M10 8h4" stroke="#e8a830" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div><div class="ctrl-name">Receipt enforcement (&gt;$75)</div><div class="ctrl-sys">Ramp · hard block on submission</div></div>
+      </div>
+      <div class="ctrl-cols">
+        <div class="ctrl-col without"><div class="clbl">Without</div><p>~40% of expenses unreceipted. Month-end close unreliable. Tax exposure. Auditors flag as material weakness.</p></div>
+        <div class="ctrl-col with"><div class="clbl">With</div><p>94% compliance. Month-end close clean. Audit-ready at any point. Behaviour changes within 1 month.</p></div>
+      </div>
+    </div>
+    <div class="ctrl-card">
+      <div class="ctrl-top">
+        <div class="ctrl-icon" style="background:var(--coral-bg);border:1px solid var(--coral-bd);">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#f06550" stroke-width="1.5"/><path d="M8 5v3M8 11v.5" stroke="#f06550" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div><div class="ctrl-name">Duplicate invoice detection</div><div class="ctrl-sys">Ramp · same vendor + amount + #</div></div>
+      </div>
+      <div class="ctrl-cols">
+        <div class="ctrl-col without"><div class="clbl">Without</div><p>Vendors paid twice. No systematic check. $4,200 in duplicate payments would have processed undetected.</p></div>
+        <div class="ctrl-col with"><div class="clbl">With</div><p>Ramp flags duplicates on intake. Ops reviews before payment. 3 duplicates caught, $4,200 saved this quarter.</p></div>
+      </div>
+    </div>
+    <div class="ctrl-card">
+      <div class="ctrl-top">
+        <div class="ctrl-icon" style="background:var(--purple-bg);border:1px solid var(--purple-bd);">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 8h8M4 5h8M4 11h5" stroke="#7c6cf8" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div><div class="ctrl-name">UK email approval evidence</div><div class="ctrl-sys">ap-uk@isara.io · reply-all thread</div></div>
+      </div>
+      <div class="ctrl-cols">
+        <div class="ctrl-col without"><div class="clbl">Without</div><p>UK invoices paid with no documented approval. No audit trail. Vendor disputes unresolvable. Compliance risk.</p></div>
+        <div class="ctrl-col with"><div class="clbl">With</div><p>Every UK payment has a timestamped approval thread. Stored in Notion. Resolvable in any audit or dispute.</p></div>
+      </div>
+    </div>
+    <div class="ctrl-card">
+      <div class="ctrl-top">
+        <div class="ctrl-icon" style="background:var(--green-bg);border:1px solid var(--green-bd);">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M3 5l3-3M3 11l3 3" stroke="#4cc87a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><div class="ctrl-name">Revolut balance monitoring</div><div class="ctrl-sys">Weekly check · 2-day transfer lead time</div></div>
+      </div>
+      <div class="ctrl-cols">
+        <div class="ctrl-col without"><div class="clbl">Without</div><p>Payroll delayed because Revolut is underfunded. Employees paid late on last Friday. Legal and morale risk.</p></div>
+        <div class="ctrl-col with"><div class="clbl">With</div><p>Balance checked weekly. Top-up by Wednesday. Zero late payroll runs since system implemented.</p></div>
+      </div>
+    </div>
+    <div class="ctrl-card">
+      <div class="ctrl-top">
+        <div class="ctrl-icon" style="background:var(--pink-bg);border:1px solid var(--pink-bd);">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v5l3 3" stroke="#e86fa8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="8" r="6" stroke="#e86fa8" stroke-width="1.5"/></svg>
+        </div>
+        <div><div class="ctrl-name">Payroll verification before upload</div><div class="ctrl-sys">Dixson Wilson · cross-check vs contracts</div></div>
+      </div>
+      <div class="ctrl-cols">
+        <div class="ctrl-col without"><div class="clbl">Without</div><p>Unverified bulk file uploaded. Wrong salaries paid. HMRC incorrect. Correction takes weeks, creates tax liability.</p></div>
+        <div class="ctrl-col with"><div class="clbl">With</div><p>Every figure checked against contracts before upload. No entry sent unverified. Discrepancies returned same day.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 2 — WORKFLOW
+══════════════════════════════════ -->
+<div class="page" id="page-workflow">
+<div class="wf-wrap">
+<div class="topbar">
+  <div class="topbar-left">
+    <h2>Finance Ops OS — AP &amp; Spend Controls</h2>
+    <p>OPS/AP COORDINATOR · US + UK · 4 FLOWS · RAMP · REVOLUT · DIXSON WILSON</p>
+  </div>
+  <div class="pills">
+    <span class="pill teal">Ops/AP Coordinator</span>
+    <span class="pill purple">Requester</span>
+    <span class="pill coral">Approver</span>
+    <span class="pill amber">Decision</span>
+    <span class="pill blue">System / Vendor</span>
+    <span class="pill pink">Accountants</span>
+    <span class="pill gray">Finance Admin</span>
+  </div>
+</div>
+<div class="legend">
+  <div class="li"><div class="ld" style="background:#1daa80"></div>Ops/AP Coordinator</div>
+  <div class="li"><div class="ld" style="background:#7c6cf8"></div>Requester</div>
+  <div class="li"><div class="ld" style="background:#f06550"></div>Approval / gate</div>
+  <div class="li"><div class="ld" style="background:#e8a830"></div>Decision</div>
+  <div class="li"><div class="ld" style="background:#4a9eff"></div>System action</div>
+  <div class="li"><div class="ld" style="background:#e86fa8"></div>Accountants</div>
+  <div class="li"><div class="ld" style="background:#4cc87a"></div>Complete</div>
+</div>
+<div class="threshold-box">
+  <span class="tlabel">US approval thresholds</span>
+  <div class="th-card ranah"><div class="tamount">&lt; $5,000</div><div class="tapprover">→ Ranah</div></div>
+  <div class="th-card lily"><div class="tamount">$5k – $50k</div><div class="tapprover">→ Lily</div></div>
+  <div class="th-card peter"><div class="tamount">&gt; $50,000</div><div class="tapprover">→ Peter</div></div>
+  <div style="width:1px;background:var(--border);height:38px;margin:0 8px"></div>
+  <span class="tlabel">UK approvals</span>
+  <div class="th-card" style="border-color:var(--pink-bd)"><div class="tamount" style="color:var(--pink)">Email-based</div><div class="tapprover">ap-uk@isara.io</div></div>
+  <div class="th-card" style="border-color:var(--blue-bd)"><div class="tamount" style="color:var(--blue)">Revolut transfers</div><div class="tapprover">→ Henry (in-app)</div></div>
+</div>
+
+<!-- FLOW 1 -->
+<div class="flow-section">
+  <div class="flow-title">Flow 1 — US vendor invoice via Ramp <span class="pill blue">Ramp</span><span class="pill coral">Approval required</span></div>
+  <div class="canvas" id="c1">
+    <div class="phase-row"><div class="ph" style="width:220px">Intake</div><div class="ph" style="width:220px">Compliance check</div><div class="ph" style="width:240px">Approval routing</div><div class="ph" style="width:220px">Payment</div><div class="ph" style="width:200px">Reconcile</div></div>
+    <div class="lanes">
+      <div class="lane"><div class="lane-lbl">Requester</div><div class="lc" id="lc1-req"></div></div>
+      <div class="lane"><div class="lane-lbl">Ops / AP Coord</div><div class="lc" id="lc1-ops"></div></div>
+      <div class="lane"><div class="lane-lbl">Approver</div><div class="lc" id="lc1-apr"></div></div>
+      <div class="lane"><div class="lane-lbl">Ramp (system)</div><div class="lc" id="lc1-sys"></div></div>
+      <div class="lane"><div class="lane-lbl">Finance Admin</div><div class="lc" id="lc1-fin"></div></div>
+    </div>
+    <svg class="svg-layer" id="svg1"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs></svg>
+  </div>
+</div>
+<!-- FLOW 2 -->
+<div class="flow-section">
+  <div class="flow-title">Flow 2 — Employee reimbursement (US) <span class="pill teal">Receipt enforcement</span><span class="pill amber">$75 threshold</span></div>
+  <div class="canvas" id="c2">
+    <div class="phase-row"><div class="ph" style="width:220px">Submit</div><div class="ph" style="width:240px">Receipt / memo check</div><div class="ph" style="width:240px">Approval routing</div><div class="ph" style="width:220px">Payout</div><div class="ph" style="width:180px">Close</div></div>
+    <div class="lanes">
+      <div class="lane"><div class="lane-lbl">Requester</div><div class="lc" id="lc2-req"></div></div>
+      <div class="lane"><div class="lane-lbl">Ops / AP Coord</div><div class="lc" id="lc2-ops"></div></div>
+      <div class="lane"><div class="lane-lbl">Approver</div><div class="lc" id="lc2-apr"></div></div>
+      <div class="lane"><div class="lane-lbl">Ramp (system)</div><div class="lc" id="lc2-sys"></div></div>
+    </div>
+    <svg class="svg-layer" id="svg2"></svg>
+  </div>
+</div>
+<!-- FLOW 3 -->
+<div class="flow-section">
+  <div class="flow-title">Flow 3 — UK invoice via ap-uk@isara.io <span class="pill pink">Email-based approval</span><span class="pill blue">Revolut</span></div>
+  <div class="canvas" id="c3">
+    <div class="phase-row"><div class="ph" style="width:220px">Intake</div><div class="ph" style="width:240px">Email approval</div><div class="ph" style="width:240px">Accountant handling</div><div class="ph" style="width:220px">Revolut payment</div><div class="ph" style="width:200px">Audit evidence</div></div>
+    <div class="lanes">
+      <div class="lane"><div class="lane-lbl">Requester</div><div class="lc" id="lc3-req"></div></div>
+      <div class="lane"><div class="lane-lbl">Ops / AP Coord</div><div class="lc" id="lc3-ops"></div></div>
+      <div class="lane"><div class="lane-lbl">Approver</div><div class="lc" id="lc3-apr"></div></div>
+      <div class="lane"><div class="lane-lbl">Accountants (KBC)</div><div class="lc" id="lc3-acc"></div></div>
+      <div class="lane"><div class="lane-lbl">Revolut (system)</div><div class="lc" id="lc3-rev"></div></div>
+    </div>
+    <svg class="svg-layer" id="svg3"></svg>
+  </div>
+</div>
+<!-- FLOW 4 -->
+<div class="flow-section">
+  <div class="flow-title">Flow 4 — UK payroll · Dixson Wilson + Revolut <span class="pill pink">Monthly cadence</span><span class="pill coral">HMRC manual</span></div>
+  <div class="canvas" id="c4">
+    <div class="phase-row"><div class="ph" style="width:220px">Calculations</div><div class="ph" style="width:240px">Ops verification</div><div class="ph" style="width:240px">Revolut approval</div><div class="ph" style="width:240px">Payment execution</div><div class="ph" style="width:200px">HMRC + close</div></div>
+    <div class="lanes">
+      <div class="lane"><div class="lane-lbl">Ops / AP Coord</div><div class="lc" id="lc4-ops"></div></div>
+      <div class="lane"><div class="lane-lbl">Dixson Wilson</div><div class="lc" id="lc4-dw"></div></div>
+      <div class="lane"><div class="lane-lbl">Henry (Approver)</div><div class="lc" id="lc4-hen"></div></div>
+      <div class="lane"><div class="lane-lbl">Revolut (system)</div><div class="lc" id="lc4-rev"></div></div>
+      <div class="lane"><div class="lane-lbl">HMRC</div><div class="lc" id="lc4-hmrc"></div></div>
+    </div>
+    <svg class="svg-layer" id="svg4"></svg>
+  </div>
+</div>
+
+<!-- EXCEPTIONS -->
+<div class="exc-section">
+  <h2>Exception paths &amp; escalations</h2>
+  <div class="exc-grid">
+    <div class="exc-card"><h3>E1 — Receipt missing (&gt;$75)</h3><p>Transaction flagged in Ramp. Spend locked until receipt uploaded or exception approved by Ops.</p><p class="re">Re-entry: Requester uploads receipt → Ops unblocks → Flow continues</p></div>
+    <div class="exc-card"><h3>E2 — Duplicate invoice risk</h3><p>Same vendor + amount + invoice # detected. Ops reviews before payment clears.</p><p class="re">Re-entry: Ops confirms duplicate → reject · or confirms unique → proceed</p></div>
+    <div class="exc-card"><h3>E3 — Approver OOO</h3><p>Approval SLA exceeded. Ops escalates to next-tier approver. Delegation: Ranah → Lily → Peter.</p><p class="re">Re-entry: Delegated approver reviews → approves/rejects</p></div>
+    <div class="exc-card"><h3>E4 — Wrong threshold routing</h3><p>Invoice routed to incorrect approver tier. Admin corrects threshold rule in Ramp policy settings.</p><p class="re">Re-entry: Admin fixes rule → re-route to correct approver</p></div>
+    <div class="exc-card"><h3>E5 — Vendor not in system</h3><p>Ops creates vendor record, assigns payment method, then re-processes invoice.</p><p class="re">Re-entry: Vendor created → assign card/ACH → re-submit</p></div>
+    <div class="exc-card"><h3>E6 — UK email approval not received</h3><p>No reply-all approval within SLA. Ops re-pings approvers, escalates to Peter if needed.</p><p class="re">Re-entry: Approval received → forward to KBC → continue</p></div>
+    <div class="exc-card"><h3>E7 — Revolut balance insufficient</h3><p>Upcoming UK payment exceeds balance. Ops initiates top-up. Allow 2 business days.</p><p class="re">Re-entry: Transfer confirmed → payment scheduled → continue</p></div>
+    <div class="exc-card"><h3>E8 — Dixson Wilson calc error</h3><p>Payroll figures don't match contracts. Returned for correction before any payment is made.</p><p class="re">Re-entry: Corrected calc received → verify → proceed to Revolut</p></div>
+    <div class="exc-card"><h3>E9 — HMRC amount mismatch</h3><p>HMRC payment amount differs from stated tax figure. Do not pay until reconciled.</p><p class="re">Re-entry: Confirmed amount → manual Revolut entry → pay HMRC vendor</p></div>
+    <div class="exc-card"><h3>E10 — Currency mismatch (UK)</h3><p>GBP invoice but USD fund selected. Ops corrects fund and confirms FX rate before approving.</p><p class="re">Re-entry: Correct currency fund selected → re-submit for Henry approval</p></div>
+  </div>
+</div>
+
+<!-- MICROCOPY -->
+<div class="microcopy">
+  <h2>UI microcopy — key states</h2>
+  <div class="mc-grid">
+    <div class="mc-card"><div class="state">MISSING RECEIPT</div><div class="copy">Receipt required for transactions over $75</div><div class="msub">Upload a receipt to unlock this transaction. Expenses without receipts cannot be approved.</div></div>
+    <div class="mc-card"><div class="state">MISSING MEMO</div><div class="copy">Add a description to continue</div><div class="msub">Briefly describe the business purpose. Required for all card transactions.</div></div>
+    <div class="mc-card"><div class="state">PENDING APPROVAL · RANAH</div><div class="copy">Awaiting approval — due in 2 business days</div><div class="msub">This request is under $5,000 and has been routed to Ranah. You'll be notified when approved.</div></div>
+    <div class="mc-card"><div class="state">UK EMAIL APPROVAL</div><div class="copy">Forward to ap-uk@isara.io with approval note</div><div class="msub">Include "Invoice is approved." in the body. Add approvers to CC and ask them to reply-all.</div></div>
+    <div class="mc-card"><div class="state">REVOLUT TRANSFER WARNING</div><div class="copy">Transfers to Revolut take 1–2 business days</div><div class="msub">Initiate top-ups at least 2 days before payment is due. Ping Henry in Revolut to approve.</div></div>
+    <div class="mc-card"><div class="state">DUPLICATE DETECTED</div><div class="copy">This may be a duplicate payment</div><div class="msub">Same vendor, amount, and invoice number processed recently. Review before approving.</div></div>
+    <div class="mc-card"><div class="state">PAYROLL CHECKLIST</div><div class="copy">Monthly payroll run — last Friday of month</div><div class="msub">Receive calc from Dixson Wilson → verify → upload to Ramp → confirm → pay via Revolut → pay HMRC separately.</div></div>
+    <div class="mc-card"><div class="state">APPROVAL SLA EXCEEDED</div><div class="copy">Approval overdue — escalating</div><div class="msub">Pending more than 2 business days. Escalating to next approver tier.</div></div>
+  </div>
+</div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${name}')"]`).classList.add('active');
+  document.getElementById('page-' + name).classList.add('active');
+  if (name === 'workflow' && !window.wfBuilt) { buildWorkflow(); window.wfBuilt = true; }
+}
+
+// ── CHARTS ──────────────────────────────────────────────
+const gc = 'rgba(128,128,128,0.12)', tc = '#888780';
+const base = { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{grid:{color:gc},ticks:{color:tc,font:{size:10}}}, y:{grid:{color:gc},ticks:{color:tc,font:{size:10}}} }};
+
+new Chart(document.getElementById('spendChart'),{type:'doughnut',data:{labels:['Vendors','Personal','Office','Other'],datasets:[{data:[41,18,9,4],backgroundColor:['#378ADD','#1D9E75','#BA7517','#888780'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}}}});
+new Chart(document.getElementById('latencyChart'),{type:'bar',data:{labels:['Ranah','Lily','Peter'],datasets:[{data:[14,31,52],backgroundColor:['#1D9E75','#BA7517','#D85A30'],borderRadius:4}]},options:{...base,scales:{...base.scales,y:{...base.scales.y,title:{display:true,text:'avg hours',color:tc,font:{size:10}}}}}});
+new Chart(document.getElementById('revolutChart'),{type:'line',data:{labels:['Aug','Sep','Oct','Nov','Dec','Jan'],datasets:[{data:[28,19,34,22,41,31],borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,0.08)',tension:0.4,fill:true,pointRadius:3},{data:[18,18,20,20,22,22],borderColor:'#D85A30',borderDash:[4,3],tension:0,fill:false,pointRadius:0}]},options:base});
+new Chart(document.getElementById('complianceChart'),{type:'line',data:{labels:['Aug','Sep','Oct','Nov','Dec','Jan'],datasets:[{data:[61,68,74,83,90,94],borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.08)',tension:0.4,fill:true,pointRadius:3}]},options:{...base,scales:{...base.scales,y:{...base.scales.y,min:50,max:100,ticks:{...base.scales.y.ticks,callback:v=>v+'%'}}}}});
+
+// ── WORKFLOW ─────────────────────────────────────────────
+const LH=100,NH=52,NW=156,LBL=148;
+function lcY(lc){return lc.closest('.lane').offsetTop;}
+function makeNode(lc,o){
+  if(o.type==='decision'){
+    const w=document.createElement('div');w.className='dw';
+    w.style.left=(o.x-LBL)+'px';w.style.top=(LH/2-34)+'px';w.style.width=w.style.height='68px';
+    w.innerHTML=`<div class="dm amber"><div class="di"><div class="nt">${o.title}</div><div class="ns">${o.sub||''}</div></div></div><div class="tip"><strong>${o.title}</strong>${o.tip||''}</div>`;
+    lc.appendChild(w);return;
+  }
+  const el=document.createElement('div');el.className='node '+o.type;
+  el.style.left=(o.x-LBL)+'px';el.style.top=(LH/2-NH/2)+'px';el.style.width=NW+'px';
+  let b=o.badge?`<span class="nbadge ${o.bt||'coral'}">${o.badge}</span>`:'';
+  el.innerHTML=`<div class="nt">${o.title}</div><div class="ns">${o.sub||''}</div>${b}<div class="tip"><strong>${o.title}</strong>${o.tip||''}</div>`;
+  lc.appendChild(el);
+}
+function addDivs(ids,ws){let x=0;ws.slice(0,-1).forEach(w=>{x+=w;ids.forEach(id=>{const lc=document.getElementById(id);if(!lc)return;const d=document.createElement('div');d.className='pdiv';d.style.left=x+'px';lc.appendChild(d);});});}
+function dc(svg,x1,y1,x2,y2,cls='',lbl=''){
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  const dx=x2-x1,dy=y2-y1;
+  let d=Math.abs(dy)<3?`M${x1} ${y1} L${x2} ${y2}`:`M${x1} ${y1} L${x1+dx/2} ${y1} L${x1+dx/2} ${y2} L${x2} ${y2}`;
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);p.setAttribute('class','conn '+cls);p.setAttribute('marker-end','url(#arr)');g.appendChild(p);
+  if(lbl){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',x1+dx*0.25+5);t.setAttribute('y',y1+dy*0.1-4);t.setAttribute('font-size','8.5');t.setAttribute('font-family','DM Mono,monospace');t.setAttribute('fill','#5a5a72');t.textContent=lbl;g.appendChild(t);}
+  svg.appendChild(g);
+}
+function nr(lc,x){return{x:x+NW,y:lcY(lc)+LH/2};}
+function nl(lc,x){return{x:x,y:lcY(lc)+LH/2};}
+function nt_(lc,x){return{x:x+NW/2,y:lcY(lc)+LH/2-NH/2};}
+function nb_(lc,x){return{x:x+NW/2,y:lcY(lc)+LH/2+NH/2};}
+function cY(lc){return lcY(lc)+LH/2;}
+function setSvg(s,c){const w=c.scrollWidth+40,h=c.scrollHeight;s.setAttribute('width',w);s.setAttribute('height',h);}
+
+function buildWorkflow(){
+  const P1=[LBL,LBL+220,LBL+440,LBL+680,LBL+900];
+  addDivs(['lc1-req','lc1-ops','lc1-apr','lc1-sys','lc1-fin'],[220,220,240,220,200]);
+  const r1=document.getElementById('lc1-req'),o1=document.getElementById('lc1-ops'),a1=document.getElementById('lc1-apr'),s1e=document.getElementById('lc1-sys'),f1=document.getElementById('lc1-fin');
+  makeNode(r1,{x:P1[0]+30,type:'purple',title:'Submit vendor invoice',sub:'email / Ramp upload',tip:'Vendor submits invoice or Requester uploads to Ramp. Include vendor name, amount, due date.'});
+  makeNode(o1,{x:P1[0]+30,type:'start',title:'INTAKE',sub:'ops receives invoice',tip:'Ops logs invoice in Ramp. Tags vendor, category, fund.'});
+  makeNode(o1,{x:P1[1]+20,type:'teal',title:'OCR + field check',sub:'amount · vendor · date',tip:'Verify OCR: amount, vendor, invoice #, due date, currency.'});
+  makeNode(o1,{x:P1[1]+20,type:'decision',title:'Duplicate?',sub:'same vendor+amt+#',tip:'Check for duplicate: same vendor, amount, invoice # in past 90 days.'});
+  makeNode(o1,{x:P1[2]+20,type:'teal',title:'Route to approver',sub:'per threshold rules',tip:'<$5k → Ranah · $5k–$50k → Lily · >$50k → Peter'});
+  makeNode(o1,{x:P1[3]+20,type:'teal',title:'Schedule payment',sub:'Ramp · ACH / wire',tip:'Confirm payment method. Schedule on due date.'});
+  makeNode(a1,{x:P1[2]+20,type:'coral',title:'Review + approve',sub:'Ranah / Lily / Peter',badge:'APPROVAL',tip:'Approver reviews in Ramp. SLA: 2 business days.'});
+  makeNode(s1e,{x:P1[0]+30,type:'blue',title:'Ramp: log invoice',sub:'auto-categorise',tip:'Ramp auto-categorises and extracts fields via OCR.'});
+  makeNode(s1e,{x:P1[1]+20,type:'blue',title:'Policy check',sub:'receipt · memo · limit',tip:'Automated check: receipt if >$75, memo present, within limit.'});
+  makeNode(s1e,{x:P1[3]+20,type:'blue',title:'Execute payment',sub:'ACH / wire / card',tip:'Ramp executes payment. Confirmation to vendor and Ops.'});
+  makeNode(s1e,{x:P1[4]+20,type:'blue',title:'Auto-reconcile',sub:'GL coding · export',tip:'Auto-reconciled. GL codes applied. Available for monthly close.'});
+  makeNode(f1,{x:P1[4]+20,type:'end',title:'PAID + RECONCILED',sub:'audit trail complete',tip:'Invoice paid, reconciled, logged. Audit trail in Ramp.'});
+
+  const P2=[LBL,LBL+220,LBL+460,LBL+700,LBL+920];
+  addDivs(['lc2-req','lc2-ops','lc2-apr','lc2-sys'],[220,240,240,220,180]);
+  const r2=document.getElementById('lc2-req'),o2=document.getElementById('lc2-ops'),a2=document.getElementById('lc2-apr'),s2=document.getElementById('lc2-sys');
+  makeNode(r2,{x:P2[0]+30,type:'purple',title:'Submit reimbursement',sub:'Ramp · amount + memo',tip:'Employee submits out-of-pocket expense. Enters amount, category, business purpose.'});
+  makeNode(r2,{x:P2[1]+20,type:'decision',title:'Amount > $75?',sub:'receipt required',tip:'Over $75 = receipt mandatory. Under $75 = memo alone sufficient.'});
+  makeNode(r2,{x:P2[1]+20,type:'purple',title:'Upload receipt',sub:'required if > $75',badge:'REQUIRED',tip:'Photo or PDF. Must show vendor, date, amount. Ramp locks until attached.'});
+  makeNode(o2,{x:P2[0]+30,type:'start',title:'SUBMITTED',sub:'ops notified in Ramp',tip:'Ops receives notification of new reimbursement request.'});
+  makeNode(o2,{x:P2[2]+20,type:'teal',title:'Review + compliance',sub:'receipt · memo · policy',tip:'Ops verifies receipt quality, memo, policy eligibility before routing.'});
+  makeNode(o2,{x:P2[2]+20,type:'teal',title:'Route per threshold',sub:'< $5k · $5k–50k · > $50k',tip:'<$5k → Ranah · $5k–$50k → Lily · >$50k → Peter'});
+  makeNode(o2,{x:P2[4]+10,type:'end',title:'REIMBURSED',sub:'confirmed + closed',tip:'Reimbursement confirmed. Employee notified. Transaction closed.'});
+  makeNode(a2,{x:P2[2]+20,type:'coral',title:'Approve / reject',sub:'2-day SLA · Ranah/Lily/Peter',badge:'APPROVAL',tip:'Approver reviews in Ramp. Can approve, reject, or request more info.'});
+  makeNode(s2,{x:P2[0]+30,type:'blue',title:'Ramp: intake request',sub:'flag if > $75 no receipt',tip:'Ramp checks receipt requirement. Blocks if >$75 with no receipt.'});
+  makeNode(s2,{x:P2[3]+20,type:'blue',title:'Execute payout',sub:'ACH to employee account',tip:'Ramp pays via ACH. Typically 2–3 business days.'});
+  makeNode(s2,{x:P2[4]+10,type:'blue',title:'Auto-reconcile',sub:'GL · fund tagging',tip:'Auto-reconciles payout. Tags to fund/program. Available for close.'});
+
+  const P3=[LBL,LBL+220,LBL+460,LBL+700,LBL+920];
+  addDivs(['lc3-req','lc3-ops','lc3-apr','lc3-acc','lc3-rev'],[220,240,240,220,200]);
+  const r3=document.getElementById('lc3-req'),o3=document.getElementById('lc3-ops'),a3=document.getElementById('lc3-apr'),ac3=document.getElementById('lc3-acc'),v3=document.getElementById('lc3-rev');
+  makeNode(r3,{x:P3[0]+30,type:'purple',title:'Send invoice to Ops',sub:'email / Slack',tip:'Vendor sends UK invoice. Include: vendor, amount (GBP), due date, PDF.'});
+  makeNode(o3,{x:P3[0]+30,type:'start',title:'INTAKE',sub:'log + verify invoice',tip:'Ops logs invoice. Checks: vendor exists, GBP currency, no duplicate.'});
+  makeNode(o3,{x:P3[1]+20,type:'teal',title:'Forward to ap-uk@',sub:'ap-uk@isara.io + approvers',badge:'UK FLOW',bt:'blue',tip:'Forward to ap-uk@isara.io. Body: "Invoice is approved." Add approvers to CC. Ask for reply-all.'});
+  makeNode(o3,{x:P3[2]+20,type:'teal',title:'Forward to KBC',sub:'accountants · with approval',tip:'Once reply-all received, forward full thread (with approval evidence) to KBC.'});
+  makeNode(o3,{x:P3[3]+20,type:'teal',title:'Fund Revolut if needed',sub:'top-up · 2 biz days',badge:'TIMING',bt:'amber',tip:'Check Revolut balance. If low, initiate bank transfer. Allow 2 business days. Ping Henry.'});
+  makeNode(o3,{x:P3[4]+20,type:'teal',title:'Log audit evidence',sub:'email snapshot · timestamp',tip:'Save approval thread. Log: invoice #, amount, approver, dates. Store in Notion.'});
+  makeNode(a3,{x:P3[1]+20,type:'coral',title:'Reply-all: approved',sub:'email · SLA: 2 biz days',badge:'APPROVAL',tip:'Approver replies-all confirming approval. This thread is the audit record.'});
+  makeNode(ac3,{x:P3[2]+20,type:'pink',title:'KBC processes invoice',sub:'books + payment advice',tip:'KBC books invoice and provides payment instructions (account, sort code, reference).'});
+  makeNode(v3,{x:P3[3]+20,type:'blue',title:'Revolut: enter payment',sub:'GBP · vendor · ref',tip:'Ops enters payment in Revolut: vendor, amount (GBP), reference.'});
+  makeNode(v3,{x:P3[3]+20,type:'coral',title:'Henry approves transfer',sub:'Revolut approval chain',badge:'APPROVAL',tip:'Ping Henry in Revolut to approve outgoing transfer.'});
+  makeNode(v3,{x:P3[4]+20,type:'end',title:'PAID + EVIDENCED',sub:'audit trail complete',tip:'Payment executed. Audit: invoice PDF + approval thread + Revolut record.'});
+
+  const P4=[LBL,LBL+220,LBL+460,LBL+700,LBL+940];
+  addDivs(['lc4-ops','lc4-dw','lc4-hen','lc4-rev','lc4-hmrc'],[220,240,240,240,200]);
+  const o4=document.getElementById('lc4-ops'),dw=document.getElementById('lc4-dw'),he=document.getElementById('lc4-hen'),rv=document.getElementById('lc4-rev'),hm=document.getElementById('lc4-hmrc');
+  makeNode(o4,{x:P4[0]+20,type:'start',title:'Last Mon of month',sub:'contact Dixson Wilson',tip:'On last Monday, Ops emails Dixson Wilson to initiate payroll calculations.'});
+  makeNode(o4,{x:P4[1]+20,type:'teal',title:'Verify payroll calc',sub:'check vs contracts',tip:'Compare Dixson Wilson figures against contracts. Flag discrepancies immediately.'});
+  makeNode(o4,{x:P4[1]+20,type:'decision',title:'Figures correct?',sub:'vs contracts',tip:'Match = proceed. Discrepancy = return to Dixson Wilson for correction.'});
+  makeNode(o4,{x:P4[2]+20,type:'teal',title:'Check Revolut balance',sub:'cover payroll + HMRC',tip:'Ensure Revolut has enough GBP for payroll + HMRC. Top up if needed (2 biz days).'});
+  makeNode(o4,{x:P4[3]+20,type:'teal',title:'Upload bulk file to Ramp',sub:'verify entries before send',tip:'Upload Dixson Wilson bulk file. Verify each entry. Do not send unverified.'});
+  makeNode(o4,{x:P4[4]+10,type:'teal',title:'Pay HMRC in Revolut',sub:'manual · vendor exists',tip:'HMRC is set up as vendor in Revolut. Enter tax amount from Dixson Wilson. Pay manually.'});
+  makeNode(o4,{x:P4[4]+10,type:'end',title:'PAYROLL COMPLETE',sub:'last Fri of month',tip:'Salaries paid via Ramp. HMRC paid via Revolut. Henry approval evidenced.'});
+  makeNode(dw,{x:P4[0]+20,type:'pink',title:'Calculate payroll',sub:'per contracts + tax',tip:'Dixson Wilson calculates salaries, income tax, NI, and adjustments.'});
+  makeNode(dw,{x:P4[0]+20,type:'pink',title:'Send: calc + bulk file',sub:'VAT · tax · Ramp file',tip:'Sends: (1) payroll calc PDF, (2) VAT/tax amount, (3) bulk file for Ramp, (4) steps.'});
+  makeNode(he,{x:P4[2]+20,type:'coral',title:'Approve Revolut top-up',sub:'if needed · in-app',badge:'APPROVAL',tip:'If Revolut needs topping up, ping Henry in Revolut to approve incoming transfer.'});
+  makeNode(he,{x:P4[3]+20,type:'coral',title:'Approve salary transfers',sub:'Revolut approval chain',badge:'APPROVAL',tip:'Henry approves outgoing salary payments in Revolut before execution.'});
+  makeNode(rv,{x:P4[3]+20,type:'blue',title:'Execute salary payments',sub:'GBP · last Friday',tip:'Revolut executes salary payments to UK employee accounts on last Friday.'});
+  makeNode(hm,{x:P4[4]+10,type:'blue',title:'HMRC receives tax',sub:'manual Revolut entry',tip:'HMRC vendor in Revolut. Ops enters exact amount. Payment executes immediately.'});
+
+  setTimeout(()=>{
+    // SVG connectors
+    const sv1=document.getElementById('svg1'); setSvg(sv1,document.getElementById('c1'));
+    dc(sv1,nr(r1,P1[0]+30).x,cY(r1),nl(o1,P1[0]+30).x-4,cY(o1),'purple');
+    dc(sv1,nb_(o1,P1[0]+30).x,nb_(o1,P1[0]+30).y,nt_(s1e,P1[0]+30).x,nt_(s1e,P1[0]+30).y-4,'blue');
+    dc(sv1,nr(s1e,P1[0]+30).x,cY(s1e),nl(o1,P1[1]+20).x-4,cY(o1),'teal');
+    dc(sv1,nr(o1,P1[1]+20).x,cY(o1),P1[1]+20+NW+10,cY(o1),'amber');
+    dc(sv1,nr(s1e,P1[0]+30).x+40,cY(s1e),nl(s1e,P1[1]+20).x-4,cY(s1e));
+    dc(sv1,P1[1]+20+NW+10+68,cY(o1),nl(o1,P1[2]+20).x-4,cY(o1),'','No');
+    dc(sv1,nb_(o1,P1[2]+20).x,nb_(o1,P1[2]+20).y,nt_(a1,P1[2]+20).x,nt_(a1,P1[2]+20).y-4,'coral');
+    dc(sv1,nr(a1,P1[2]+20).x,cY(a1),nr(o1,P1[2]+20).x+20,cY(o1),'coral','Approved');
+    dc(sv1,nr(o1,P1[2]+20).x+20,cY(o1),nl(o1,P1[3]+20).x-4,cY(o1),'teal');
+    dc(sv1,nb_(o1,P1[3]+20).x,nb_(o1,P1[3]+20).y,nt_(s1e,P1[3]+20).x,nt_(s1e,P1[3]+20).y-4,'blue');
+    dc(sv1,nr(s1e,P1[3]+20).x,cY(s1e),nl(s1e,P1[4]+20).x-4,cY(s1e));
+    dc(sv1,nt_(s1e,P1[4]+20).x,nt_(s1e,P1[4]+20).y-4,nb_(f1,P1[4]+20).x,nb_(f1,P1[4]+20).y+4,'green');
+
+    const sv2=document.getElementById('svg2'); setSvg(sv2,document.getElementById('c2'));
+    dc(sv2,nr(r2,P2[0]+30).x,cY(r2),nl(s2,P2[0]+30).x-4,cY(s2),'purple');
+    dc(sv2,nt_(s2,P2[0]+30).x,nt_(s2,P2[0]+30).y-4,nb_(o2,P2[0]+30).x,nb_(o2,P2[0]+30).y+4,'blue');
+    dc(sv2,nr(r2,P2[0]+30).x+20,cY(r2),P2[1]+20,cY(r2));
+    dc(sv2,P2[1]+20+34,cY(r2)-34,P2[1]+20+NW+30,cY(r2)-34,'','Yes');
+    dc(sv2,P2[1]+20+NW+30,cY(r2)-34,P2[1]+20+NW+30,cY(r2));
+    dc(sv2,P2[1]+20+NW+30,cY(r2)+NH/2,nt_(o2,P2[2]+20).x,nt_(o2,P2[2]+20).y-4,'teal');
+    dc(sv2,P2[1]+20+68,cY(r2),nl(o2,P2[2]+20).x-4,cY(o2),'','No');
+    dc(sv2,nr(o2,P2[2]+20).x,cY(o2),nl(o2,P2[2]+20+NW+10).x,cY(o2));
+    dc(sv2,P2[2]+20+NW+10+NW,cY(o2),nt_(a2,P2[2]+20).x,nt_(a2,P2[2]+20).y-4,'coral');
+    dc(sv2,nr(a2,P2[2]+20).x,cY(a2),nl(s2,P2[3]+20).x-4,cY(s2),'coral','Approved');
+    dc(sv2,nr(s2,P2[3]+20).x,cY(s2),nl(s2,P2[4]+10).x-4,cY(s2));
+    dc(sv2,nt_(s2,P2[4]+10).x,nt_(s2,P2[4]+10).y-4,nb_(o2,P2[4]+10).x,nb_(o2,P2[4]+10).y+4,'green');
+
+    const sv3=document.getElementById('svg3'); setSvg(sv3,document.getElementById('c3'));
+    dc(sv3,nr(r3,P3[0]+30).x,cY(r3),nl(o3,P3[0]+30).x-4,cY(o3),'purple');
+    dc(sv3,nr(o3,P3[0]+30).x,cY(o3),nl(o3,P3[1]+20).x-4,cY(o3),'teal');
+    dc(sv3,nb_(o3,P3[1]+20).x,nb_(o3,P3[1]+20).y,nt_(a3,P3[1]+20).x,nt_(a3,P3[1]+20).y-4,'coral');
+    dc(sv3,nt_(a3,P3[1]+20).x+20,nt_(a3,P3[1]+20).y-8,nt_(o3,P3[1]+20).x+20,nt_(o3,P3[1]+20).y+8,'coral','Approved');
+    dc(sv3,nr(o3,P3[1]+20).x,cY(o3),nl(o3,P3[2]+20).x-4,cY(o3),'teal');
+    dc(sv3,nb_(o3,P3[2]+20).x,nb_(o3,P3[2]+20).y,nt_(ac3,P3[2]+20).x,nt_(ac3,P3[2]+20).y-4,'pink');
+    dc(sv3,nr(ac3,P3[2]+20).x,cY(ac3),nl(o3,P3[3]+20).x-4,cY(o3),'teal');
+    dc(sv3,nb_(o3,P3[3]+20).x,nb_(o3,P3[3]+20).y,nt_(v3,P3[3]+20).x,nt_(v3,P3[3]+20).y-4,'blue');
+    dc(sv3,nr(v3,P3[3]+20).x,cY(v3),nl(v3,P3[3]+20+NW+10).x,cY(v3));
+    dc(sv3,P3[3]+20+NW+10+NW,cY(v3),nl(v3,P3[4]+20).x-4,cY(v3),'coral','Henry ✓');
+    dc(sv3,nt_(v3,P3[4]+20).x,nt_(v3,P3[4]+20).y-4,nb_(o3,P3[4]+20).x,nb_(o3,P3[4]+20).y+4,'green');
+
+    const sv4=document.getElementById('svg4'); setSvg(sv4,document.getElementById('c4'));
+    dc(sv4,nb_(o4,P4[0]+20).x,nb_(o4,P4[0]+20).y,nt_(dw,P4[0]+20).x,nt_(dw,P4[0]+20).y-4,'pink');
+    dc(sv4,nr(dw,P4[0]+20).x,cY(dw),nl(dw,P4[0]+20+NW+10).x,cY(dw),'pink');
+    dc(sv4,P4[0]+20+NW+10+NW,cY(dw),nt_(o4,P4[1]+20).x,nt_(o4,P4[1]+20).y+NH/2,'teal');
+    dc(sv4,nr(o4,P4[1]+20).x,cY(o4),P4[1]+20+NW+10,cY(o4));
+    dc(sv4,P4[1]+20+NW+10+68,cY(o4),nl(o4,P4[2]+20).x-4,cY(o4),'','Yes');
+    dc(sv4,P4[1]+20+NW+10+34,cY(o4)+34,P4[1]+20+NW+10+34,cY(dw)+NH/2+8,'amber','No');
+    dc(sv4,nb_(o4,P4[2]+20).x,nb_(o4,P4[2]+20).y,nt_(he,P4[2]+20).x,nt_(he,P4[2]+20).y-4,'coral');
+    dc(sv4,nr(he,P4[2]+20).x,cY(he),nl(o4,P4[3]+20).x-4,cY(o4),'teal');
+    dc(sv4,nb_(o4,P4[3]+20).x,nb_(o4,P4[3]+20).y,nt_(he,P4[3]+20).x,nt_(he,P4[3]+20).y-4,'coral');
+    dc(sv4,nb_(he,P4[3]+20).x,nb_(he,P4[3]+20).y,nt_(rv,P4[3]+20).x,nt_(rv,P4[3]+20).y-4,'blue');
+    dc(sv4,nr(rv,P4[3]+20).x,cY(rv),nl(o4,P4[4]+10).x-4,cY(o4),'teal');
+    dc(sv4,nb_(o4,P4[4]+10).x,nb_(o4,P4[4]+10).y,nt_(hm,P4[4]+10).x,nt_(hm,P4[4]+10).y-4,'blue');
+    dc(sv4,nr(o4,P4[4]+10).x,cY(o4),nl(o4,P4[4]+10+NW+10).x,cY(o4),'green');
+  },100);
+}
+</script>
+</body>
+</html>
